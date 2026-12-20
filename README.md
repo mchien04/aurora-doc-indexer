@@ -10,13 +10,14 @@ Automated Help Center scraper (`>= 30` articles -> `45` curated articles), clean
 ## 2. Setup
 1. Create a free API key at [Google AI Studio](https://aistudio.google.com/apikey).
 2. Copy `.env.sample` to `.env` and set `API_KEY=<your_key>`.
-3. In [Google AI Studio](https://aistudio.google.com), open a Chat Prompt, paste the **verbatim OptiBot System Prompt** (defined in `src/config.py`) into **System Instructions**, enable **Tools -> File Search**, and attach the API-created store `optibot-support-kb`.
+3. Run `python main.py` to create the `optibot-support-kb` Gemini File Search Store and upload all 45 Markdown articles via API, then run `python chat_ui.py` (at `http://127.0.0.1:8501`) to inspect the remote store and test OptiBot with the verbatim System Prompt.
 
 ## 3. Run Locally & via Docker
 ```bash
 # Local Python (uv or pip)
 pip install -r requirements.txt
 python main.py                  # Full scrape + stateless delta upload (exits 0)
+python chat_ui.py               # Local OptiBot Playground + Store Inspector (localhost:8501)
 python verify_assistant.py      # CLI sanity check ("How do I add a YouTube video?")
 pytest -v                       # Run unit test suite
 

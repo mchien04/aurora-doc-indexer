@@ -10,7 +10,7 @@ Automated Help Center scraper (`>= 30` articles -> `45` curated articles), clean
 ## 2. Setup
 1. Create a free API key at [Google AI Studio](https://aistudio.google.com/apikey).
 2. Copy `.env.sample` to `.env` and set `API_KEY=<your_key>`.
-3. Run `python main.py` to create the `optibot-support-kb` Gemini File Search Store and upload all 45 Markdown articles via API, then run `python chat_ui.py` (at `http://127.0.0.1:8501`) to inspect the remote store and test OptiBot with the verbatim System Prompt.
+3. Run `python main.py` to create the `optibot-support-kb` Gemini File Search Store (`fileSearchStores/optibotsupportkb-vw670v6drmaq`) and upload all 45 Markdown articles via API. Query the store in **Google AI Studio Build** (`aistudio.google.com/apps`) or locally via `python chat_ui.py` using the verbatim System Prompt in `src/config.py`.
 
 ## 3. Run Locally & via Docker
 ```bash
@@ -28,7 +28,7 @@ docker run --rm -e API_KEY="YOUR_GEMINI_API_KEY" main.py
 
 ## 4. Daily Scheduled Job Logs & Last Run Artefact
 - **Schedule:** Runs once daily at `06:00 UTC` via Dockerized GitHub Actions ([`.github/workflows/daily_sync.yml`](.github/workflows/daily_sync.yml)), publishing `added, updated, skipped` counts to the Job Summary and uploading `sync_run.log` + `last_run_summary.json` as `daily-kb-sync-artefact`.
-- **Public Daily Job Logs:** `https://github.com/<YOUR_GITHUB_USER>/<YOUR_REPO_NAME>/actions/workflows/daily_sync.yml`
+- **Public Daily Job Logs:** [Daily KB Delta Sync Workflow](https://github.com/mchien04/aurora-doc-indexer/actions/workflows/daily_sync.yml) ([Latest verified run #1](https://github.com/mchien04/aurora-doc-indexer/actions/runs/50677212037))
 
 ## 5. Assistant Sanity Check Screenshot
 Prompt tested in Google AI Studio: **"How do I add a YouTube video?"**

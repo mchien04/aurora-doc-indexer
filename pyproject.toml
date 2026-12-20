@@ -1,0 +1,23 @@
+[project]
+name = "helios-kb-sync"
+version = "0.1.0"
+description = "Automated Help Center scraper, Markdown normalizer, and stateless Gemini File Search Store delta uploader."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.12.3",
+    "google-genai>=1.10.0",
+    "httpx>=0.27.0",
+    "markdownify>=0.13.1",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

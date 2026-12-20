@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.*
+!.env.sample
+
+# Take-home prompt PDF (do not publish to public repo)
+OptiSigns_-_Fullstack_Intern_Take-Home_Test.pdf
+
+# Python / virtualenv / test caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime logs & local cache manifest (remote store metadata is source of truth)
+*.log
+logs/
+data/manifest.json

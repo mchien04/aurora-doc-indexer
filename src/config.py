@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -44,6 +45,11 @@ def load_settings(require_api_key: bool = True) -> Settings:
     if require_api_key and not api_key:
         raise ValueError(
             "Missing API key. Pass `-e API_KEY=...` or set API_KEY / GEMINI_API_KEY in .env."
+        )
+    if require_api_key and (len(api_key) < 10 or not re.fullmatch(r"[A-Za-z0-9_.\-]+", api_key)):
+        raise ValueError(
+            "API_KEY looks malformed (contains control characters or is too short). "
+            "Check your .env file or -e API_KEY=... value."
         )
 
     article_limit = max(30, int(os.getenv("ARTICLE_LIMIT", "45")))

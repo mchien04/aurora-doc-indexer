@@ -1,0 +1,67 @@
+name: Daily KB Delta Sync
+
+on:
+  schedule:
+    # Runs once per day at 06:00 UTC
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scrape-and-sync-delta:
+    name: Dockerized Daily Scrape & Gemini Vector Sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t kb-delta-sync .
+
+      - name: Run daily scraper & delta uploader container
+        env:
+          GEMINI_KEY: ${{ secrets.API_KEY }}
+        run: |
+          mkdir -p artifacts/articles
+          chmod 777 artifacts artifacts/articles
+          docker run --rm \
+            -e API_KEY="${GEMINI_KEY}" \
+            -e ARTICLES_DIR="/app/artifacts/articles" \
+            -v "${GITHUB_WORKSPACE}/artifacts:/app/artifacts" \
+            kb-delta-sync main.py --report-path /app/artifacts/last_run_summary.json \
+            2>&1 | tee artifacts/sync_run.log
+
+      - name: Publish Job Summary
+        if: always()
+        run: |
+          echo "## Daily Knowledge Base Delta Sync Summary" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f artifacts/last_run_summary.json ]; then
+            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          d = json.loads(Path("artifacts/last_run_summary.json").read_text())
+          print(f"- **Timestamp (UTC):** `{d['timestamp_utc']}`")
+          print(f"- **File Search Store:** `{d['store_display_name']}` (`{d['store_name']}`)")
+          print(f"- **Total Scraped Articles:** `{d['total_scraped']}`")
+          print(f"- **Delta Counts:** `added={d['added']}`, `updated={d['updated']}`, `skipped={d['skipped']}`")
+          print(f"- **Embedded This Run:** `{d['files_embedded']} files` / `{d['chunks_embedded']} chunks`")
+          print(f"- **Total Active Store Chunks:** `{d['total_store_chunks']}`")
+          PY
+          else
+            echo "_Run did not produce summary JSON; inspect step logs below._" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload last run logs & Markdown artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-kb-sync-artefact
+          path: |
+            artifacts/sync_run.log
+            artifacts/last_run_summary.json
+            artifacts/articles/*.md
+          retention-days: 30
